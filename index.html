@@ -50,6 +50,11 @@
   /* スロット本体で1画面分を使い（中央寄せ）、出目指定はその下に置く */
   .machine { min-height: calc(100vh / var(--z, 1) - 48px); min-height: calc(100svh / var(--z, 1) - 48px); align-content: center; align-content: safe center; }
   /* スマホ版/ウェブ版の切り替え */
+  /* 右上のお知らせ（四角で囲む） */
+  .notice { position: fixed; top: 10px; right: max(10px, env(safe-area-inset-right, 0px)); z-index: 5; box-sizing: border-box; max-width: min(300px, calc(100vw - 200px)); padding: 7px 10px; border: 1px solid var(--fg); border-radius: 6px; background: rgba(255,255,255,.9); color: var(--fg); font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+  .notice a { color: #1d6fd8; text-decoration: underline; }
+  html.v-sp:has(#xpost:not([hidden])) .notice { top: 52px; } /* スマホでXに投稿ボタンが出たら重ならないよう下げる */
+  html.v-web .notice { zoom: calc(1 / var(--z, 1)); font-size: 13px; max-width: 340px; }
   .topbar { position: fixed; top: 10px; left: max(10px, env(safe-area-inset-left, 0px)); z-index: 5; display: flex; align-items: center; gap: 12px; }
   .viewsw { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 9px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
   .viewsw:hover { background: var(--reel); }
@@ -216,6 +221,7 @@
   .reveal .rtext { min-height: 3em; font-size: 16px; line-height: 1.5; text-align: center; text-wrap: pretty; color: var(--fg); }
 </style>
 
+<div class="notice" role="note">※現在の画像表示はデモ版です。登録したい画像、イラストがあればDMお願します。Xアカウントも表示できます。<a href="https://x.com/ko40932733ko" target="_blank" rel="noopener noreferrer">https://x.com/ko40932733ko</a></div>
 <div class="topbar" id="topbar"><button type="button" class="viewsw" id="viewsw"></button><span class="spins" id="spins" aria-live="polite" title="回した回数"><b>0</b></span><a class="xpost" id="xpost" hidden target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.9 2h6.4l4.4 5.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>ポスト</a></div>
 <div class="machine">
   <div class="msg intro" id="msg" aria-live="polite">スタートを押してください</div>
