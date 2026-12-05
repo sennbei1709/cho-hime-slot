@@ -509,8 +509,13 @@
       const n = r.syms.length;
       return nameOf(r.syms[Math.round(r.pos) % n]);
     });
-    const t = toRomaji(names);
-    if (t !== romajiNow) { romajiNow = t; setRomaji(t); }
+    // 子音のない文字（あ・う）のときも子音1文字分の場所を空けておき、母音の位置を動かさない
+    const toks = names.flatMap(n => { const r = (ROMAJI[n] ?? n).toUpperCase(), c = r.slice(0, -1); return [...(c ? [...c] : [""]), r.slice(-1)]; });
+    const t = toks.map(x => x || "_").join("");
+    if (t === romajiNow) return;
+    romajiNow = t;
+    romajiEl.replaceChildren(...toks.map(ch => { const e = document.createElement("span"); e.textContent = ch || "K"; if (!ch) e.style.visibility = "hidden"; return e; }));
+    romajiEl.setAttribute("aria-label", toRomaji(names));
   }
 
   const STOP_GAP = 300; // 左から順に止まる間隔（ミリ秒）
