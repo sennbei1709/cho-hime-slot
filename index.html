@@ -51,10 +51,11 @@
   .machine { min-height: calc(100vh / var(--z, 1) - 48px); min-height: calc(100svh / var(--z, 1) - 48px); align-content: center; align-content: safe center; }
   /* スマホ版/ウェブ版の切り替え */
   /* 右上のお知らせ（四角で囲む） */
-  .notice { position: fixed; top: 10px; right: max(10px, env(safe-area-inset-right, 0px)); z-index: 5; box-sizing: border-box; max-width: min(300px, calc(100vw - 200px)); padding: 7px 10px; border: 1px solid var(--fg); border-radius: 6px; background: rgba(255,255,255,.9); color: var(--fg); font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+  .notice { position: fixed; top: 10px; right: max(10px, env(safe-area-inset-right, 0px)); z-index: 5; box-sizing: border-box; max-width: min(320px, calc(100vw - 165px)); padding: 9px 12px; border: 1px solid var(--fg); border-radius: 7px; background: rgba(255,255,255,.92); color: var(--fg); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
   .notice a { color: #1d6fd8; text-decoration: underline; }
   html.v-sp:has(#xpost:not([hidden])) .notice { top: 52px; } /* スマホでXに投稿ボタンが出たら重ならないよう下げる */
-  html.v-web .notice { zoom: calc(1 / var(--z, 1)); font-size: 13px; max-width: 340px; }
+  html.v-web .notice { zoom: calc(1 / var(--z, 1)); font-size: 16px; max-width: 440px; padding: 12px 16px; }
+  .notice .warn { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -0.38em; margin-right: .3em; } /* 黄色と黒の警戒標識のような！ */
   .topbar { position: fixed; top: 10px; left: max(10px, env(safe-area-inset-left, 0px)); z-index: 5; display: flex; align-items: center; gap: 12px; }
   .viewsw { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 9px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
   .viewsw:hover { background: var(--reel); }
@@ -221,7 +222,7 @@
   .reveal .rtext { min-height: 3em; font-size: 16px; line-height: 1.5; text-align: center; text-wrap: pretty; color: var(--fg); }
 </style>
 
-<div class="notice" role="note">※現在の画像表示はデモ版です。登録したい画像、イラストがあればDMお願いします。Xアカウントも画像と一緒に表示できます。<a href="https://x.com/ko40932733ko" target="_blank" rel="noopener noreferrer">https://x.com/ko40932733ko</a></div>
+<div class="notice" role="note"><svg class="warn" viewBox="0 0 40 40" role="img" aria-label="注意"><rect x="7.5" y="7.5" width="25" height="25" rx="2.5" transform="rotate(45 20 20)" fill="#FFD400" stroke="#111" stroke-width="2.6"/><rect x="18.2" y="10.5" width="3.6" height="12.5" rx="1.6" fill="#111"/><circle cx="20" cy="27.6" r="2.2" fill="#111"/></svg>現在の画像表示はデモ版です。登録したい画像、イラストがあればDMお願いします。Xアカウントも画像と一緒に表示できます。<a href="https://x.com/ko40932733ko" target="_blank" rel="noopener noreferrer">https://x.com/ko40932733ko</a></div>
 <div class="topbar" id="topbar"><button type="button" class="viewsw" id="viewsw"></button><span class="spins" id="spins" aria-live="polite" title="回した回数"><b>0</b></span><a class="xpost" id="xpost" hidden target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.9 2h6.4l4.4 5.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg>ポスト</a></div>
 <div class="machine">
   <div class="msg intro" id="msg" aria-live="polite">スタートを押してください</div>
