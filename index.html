@@ -381,6 +381,7 @@
   }
   const romajiEl = document.createElement("span");
   romajiEl.className = "romaji";
+  let romajiNow = "";
   tagEl.appendChild(romajiEl);
   const ROMAJI = { い:"i", ろ:"ro", ち:"chi", よ:"yo", あ:"a", か:"ka", が:"ga", さ:"sa", ざ:"za", た:"ta", だ:"da", な:"na", は:"ha", ば:"ba", ぱ:"pa", ま:"ma", や:"ya", ら:"ra", わ:"wa",
     う:"u", く:"ku", ぐ:"gu", す:"su", ず:"zu", つ:"tsu", づ:"zu", ぬ:"nu", ふ:"fu", ぶ:"bu", ぷ:"pu", む:"mu", ゆ:"yu", る:"ru" };
@@ -390,6 +391,7 @@
   const tagOf = names => TAGS[names.join("")] || toRomaji(names);
   // ローマ字を1文字ずつ並べ、文字の間隔を「cosmIc PRIncEss」と同じにする
   function setRomaji(text) {
+    romajiNow = text;
     romajiEl.replaceChildren(...[...text].map(ch => { const e = document.createElement("span"); e.textContent = ch; return e; }));
     romajiEl.setAttribute("aria-label", text);
   }
@@ -497,7 +499,18 @@
       }
       r.pos = (r.pos + step) % r.syms.length; render(r);
     });
+    if (state !== "idle") spinRomaji();
     if (reels.some(r => r.spinning)) raf = requestAnimationFrame(tick);
+  }
+  // 回っているあいだ、右のローマ字も各リールに見えている文字に合わせて変える（母音は固定なので子音だけ変わる）
+  function spinRomaji() {
+    const names = reels.map(r => {
+      if (!r.spinning) return r.shown || nameOf(r.syms[r.pos]);
+      const n = r.syms.length;
+      return nameOf(r.syms[Math.round(r.pos) % n]);
+    });
+    const t = toRomaji(names);
+    if (t !== romajiNow) { romajiNow = t; setRomaji(t); }
   }
 
   const STOP_GAP = 300; // 左から順に止まる間隔（ミリ秒）
