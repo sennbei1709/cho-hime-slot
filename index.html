@@ -173,6 +173,7 @@
   .bodies .moon { background: #F3D46E; }
   .bodies .earth svg { width: 100%; height: 100%; display: block; }
   /* 天体の右に結果をローマ字（大文字）で表示 */
+  .romaji .cs { width: var(--cw, auto); text-align: center; } /* 回転中の子音は幅をそろえて、母音を動かさない */
   .romaji { position: absolute; left: calc(100% - 100% / 15 + 2em + var(--nb, 0) * 1.35em); top: 50%; transform: translateY(-50%); white-space: nowrap; display: flex; gap: var(--tg, .5em); }
   .msg.intro { font-size: 18px; letter-spacing: normal; }
   .msg { height: 52px; line-height: 1.2; display: flex; align-items: center; justify-content: center; font-size: 32px; letter-spacing: .08em; font-weight: 700; text-align: center; }
@@ -401,7 +402,7 @@
     const sum = items.reduce((t, e) => t + e.getBoundingClientRect().width, 0);
     tagEl.style.setProperty("--tg", ((last.right - first.left - sum) / (items.length - 1)) + "px");
   }
-  addEventListener("resize", syncTagGap);
+  addEventListener("resize", () => { syncTagGap(); romajiEl.style.removeProperty("--cw"); });
   document.fonts?.ready.then(syncTagGap);
   const startBtn = document.getElementById("start");
   // 回した回数（ページを開いているあいだ数える）
@@ -510,11 +511,17 @@
       return nameOf(r.syms[Math.round(r.pos) % n]);
     });
     // 子音のない文字（あ・う）のときも子音1文字分の場所を空けておき、母音の位置を動かさない
-    const toks = names.flatMap(n => { const r = (ROMAJI[n] ?? n).toUpperCase(), c = r.slice(0, -1); return [...(c ? [...c] : [""]), r.slice(-1)]; });
-    const t = toks.map(x => x || "_").join("");
+    const toks = names.flatMap(n => { const r = (ROMAJI[n] ?? n).toUpperCase(), c = r.slice(0, -1); return [{ ch: c, cs: true }, { ch: r.slice(-1) }]; });
+    const t = toks.map(x => x.ch || "_").join("");
     if (t === romajiNow) return;
     romajiNow = t;
-    romajiEl.replaceChildren(...toks.map(ch => { const e = document.createElement("span"); e.textContent = ch || "K"; if (!ch) e.style.visibility = "hidden"; return e; }));
+    if (!romajiEl.style.getPropertyValue("--cw")) {
+      // 子音に出る文字のうち一番幅の広いものに合わせる
+      const probe = [..."KGSZTDNHBPMYRWF"].map(c => { const e = document.createElement("span"); e.textContent = c; return e; });
+      romajiEl.replaceChildren(...probe);
+      romajiEl.style.setProperty("--cw", Math.max(...probe.map(e => e.getBoundingClientRect().width)) + "px");
+    }
+    romajiEl.replaceChildren(...toks.map(({ ch, cs }) => { const e = document.createElement("span"); e.textContent = ch || "K"; if (!ch) e.style.visibility = "hidden"; if (cs) e.className = "cs"; return e; }));
     romajiEl.setAttribute("aria-label", toRomaji(names));
   }
 
