@@ -477,7 +477,8 @@
     cells[t].innerHTML = cells[t + n].innerHTML = `<img src="${OPEN_GLYPHS[i]}" alt="〇">`;
   });
   reels.forEach(render);
-  setRomaji("");
+  spinRomaji(["あ", "う", "あ"]); // 開いたときは〇〇〇なので子音の場所は空け、母音 A・U・A だけ出す
+  document.fonts?.ready.then(() => { if (state === "idle" && spinCount === 0) { romajiEl.style.removeProperty("--cw"); romajiNow = ""; spinRomaji(["あ", "う", "あ"]); } });
   syncTagGap();
   addEventListener("resize", () => reels.forEach(render));
 
@@ -505,8 +506,8 @@
     if (reels.some(r => r.spinning)) raf = requestAnimationFrame(tick);
   }
   // 回っているあいだ、右のローマ字も各リールに見えている文字に合わせて変える（母音は固定なので子音だけ変わる）
-  function spinRomaji() {
-    const names = reels.map(r => {
+  function spinRomaji(fixed) {
+    const names = fixed || reels.map(r => {
       if (!r.spinning) return r.shown || nameOf(r.syms[r.pos]);
       const n = r.syms.length;
       return nameOf(r.syms[Math.round(r.pos) % n]);
@@ -537,7 +538,6 @@
       startBtn.textContent = "ストップ";
       msgEl.textContent = "";
       msgEl.classList.remove("hit", "intro");
-      setRomaji("");
       showInfo("");
       // 出る単語は回し始めた時点で決め、回っているあいだに画像を読み込んでおく
       reels.forEach(restoreCell);
