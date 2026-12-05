@@ -707,7 +707,7 @@
   function finish() {
     const result = reels.map(r => r.shown || nameOf(r.syms[r.pos]));
     showInfo(result.join(""));
-    setRomaji(tagOf(result));
+    if (TAGS[result.join("")]) setRomaji(TAGS[result.join("")]); else spinRomaji(); // 止まった後も子音の幅をそろえたまま（位置を動かさない）
     showBody(result.join(""));
     if (result.every(s => s === result[0])) {
       msgEl.textContent = "そろった！ " + result.join(" ");
