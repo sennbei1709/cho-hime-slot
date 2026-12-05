@@ -173,7 +173,7 @@
   .bodies .moon { background: #F3D46E; }
   .bodies .earth svg { width: 100%; height: 100%; display: block; }
   /* 天体の右に結果をローマ字（大文字）で表示 */
-  .romaji .v0 { color: #F9D0A8; } .romaji .v1 { color: #FAE39F; } .romaji .v2 { color: #BFE77F; } /* 母音はリールの文字と同じ色（左オレンジ・真ん中黄・右黄緑） */
+  .romaji .v0 { color: #F9D0A8; } .romaji .v1 { color: #FAE39F; } .romaji .v2 { color: #BFE77F; } .romaji .v0, .romaji .v1, .romaji .v2 { -webkit-text-stroke: 1.6px #282828; paint-order: stroke fill; } /* 黒の縁取り */ /* 母音はリールの文字と同じ色（左オレンジ・真ん中黄・右黄緑） */
   .romaji .cs { width: var(--cw, auto); text-align: center; } /* 回転中の子音は幅をそろえて、母音を動かさない */
   .romaji { position: absolute; left: calc(100% - 100% / 15 + 2em + var(--nb, 0) * 1.35em); top: 50%; transform: translateY(-50%); white-space: nowrap; display: flex; gap: var(--tg, .5em); }
   .msg.intro { font-size: 18px; letter-spacing: normal; }
