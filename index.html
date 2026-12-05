@@ -384,7 +384,7 @@
   let romajiNow = "";
   tagEl.appendChild(romajiEl);
   const ROMAJI = { い:"i", ろ:"ro", ち:"chi", よ:"yo", あ:"a", か:"ka", が:"ga", さ:"sa", ざ:"za", た:"ta", だ:"da", な:"na", は:"ha", ば:"ba", ぱ:"pa", ま:"ma", や:"ya", ら:"ra", わ:"wa",
-    う:"u", く:"ku", ぐ:"gu", す:"su", ず:"zu", つ:"tsu", づ:"zu", ぬ:"nu", ふ:"fu", ぶ:"bu", ぷ:"pu", む:"mu", ゆ:"yu", る:"ru" };
+    う:"u", く:"ku", ぐ:"gu", す:"su", ず:"zu", つ:"tu", づ:"zu", ぬ:"nu", ふ:"fu", ぶ:"bu", ぷ:"pu", む:"mu", ゆ:"yu", る:"ru" };
   const toRomaji = names => names.map(n => ROMAJI[n] ?? n).join("").toUpperCase();
   // リストSで指定した「cosmIc PRIncEss の右の表記」（空の単語はローマ字を自動で表示）
   const TAGS = {"いろは": "IROHA"};
