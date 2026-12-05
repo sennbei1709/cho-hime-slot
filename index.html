@@ -173,8 +173,9 @@
   .bodies .moon { background: #F3D46E; }
   .bodies .earth svg { width: 100%; height: 100%; display: block; }
   /* 天体の右に結果をローマ字（大文字）で表示 */
-  .romaji .v0 { color: #F9D0A8; } .romaji .v1 { color: #FAE39F; } .romaji .v2 { color: #BFE77F; } .romaji .v0, .romaji .v1, .romaji .v2 { -webkit-text-stroke: 1.6px #282828; paint-order: stroke fill; } /* 黒の縁取り */ /* 母音はリールの文字と同じ色（左オレンジ・真ん中黄・右黄緑） */
-  .romaji .cs { width: var(--cw, auto); text-align: center; } /* 回転中の子音は幅をそろえて、母音を動かさない */
+  .romaji .cs { box-sizing: content-box; width: var(--cw, .8em); height: 1.3em; padding: 0 .2em; margin: -.15em 0; border: 1.5px solid currentColor; border-radius: .2em; overflow: hidden; text-align: center; line-height: 1.3em; align-self: center; } /* 子音の窓：この中で文字がリールのように縦に回る */
+  .romaji .cs .cstrip { display: block; width: 100%; will-change: transform; }
+  .romaji .cs .cstrip > span { display: block; width: 100%; height: 1.3em; text-align: center; }
   .romaji { position: absolute; left: calc(100% - 100% / 15 + 2em + var(--nb, 0) * 1.35em); top: 50%; transform: translateY(-50%); white-space: nowrap; display: flex; gap: var(--tg, .5em); }
   .msg.intro { font-size: 18px; letter-spacing: normal; }
   .msg { height: 52px; line-height: 1.2; display: flex; align-items: center; justify-content: center; font-size: 32px; letter-spacing: .08em; font-weight: 700; text-align: center; }
@@ -403,7 +404,7 @@
     const sum = items.reduce((t, e) => t + e.getBoundingClientRect().width, 0);
     tagEl.style.setProperty("--tg", ((last.right - first.left - sum) / (items.length - 1)) + "px");
   }
-  addEventListener("resize", () => { syncTagGap(); romajiEl.style.removeProperty("--cw"); });
+  addEventListener("resize", () => { syncTagGap(); romajiEl.style.removeProperty("--cw"); if (romajiEl.querySelector(".cs")) { romajiEl.replaceChildren(); spinRomaji(spinCount === 0 ? ["あ", "う", "あ"] : undefined); } });
   document.fonts?.ready.then(syncTagGap);
   const startBtn = document.getElementById("start");
   // 回した回数（ページを開いているあいだ数える）
@@ -478,7 +479,7 @@
   });
   reels.forEach(render);
   spinRomaji(["あ", "う", "あ"]); // 開いたときは〇〇〇なので子音の場所は空け、母音 A・U・A だけ出す
-  document.fonts?.ready.then(() => { if (state === "idle" && spinCount === 0) { romajiEl.style.removeProperty("--cw"); romajiNow = ""; spinRomaji(["あ", "う", "あ"]); } });
+  document.fonts?.ready.then(() => { if (state === "idle" && spinCount === 0) { romajiEl.style.removeProperty("--cw"); romajiEl.replaceChildren(); spinRomaji(["あ", "う", "あ"]); } });
   syncTagGap();
   addEventListener("resize", () => reels.forEach(render));
 
@@ -507,25 +508,45 @@
   }
   // 回っているあいだ、右のローマ字も各リールに見えている文字に合わせて変える（母音は固定なので子音だけ変わる）
   function spinRomaji(fixed) {
-    const names = fixed || reels.map(r => {
-      if (!r.spinning) return r.shown || nameOf(r.syms[r.pos]);
+    const consOf = n => (ROMAJI[n] ?? n).toUpperCase().slice(0, -1);
+    const names = [], nexts = [], fr = [];
+    reels.forEach((r, i) => {
+      if (fixed) { names.push(fixed[i]); nexts.push(fixed[i]); fr.push(0); return; }
       const n = r.syms.length;
-      return nameOf(r.syms[Math.round(r.pos) % n]);
+      if (!r.spinning) { const nm = r.shown || nameOf(r.syms[r.pos]); names.push(nm); nexts.push(nm); fr.push(0); return; }
+      const k = Math.floor(r.pos) % n;
+      names.push(nameOf(r.syms[k])); nexts.push(nameOf(r.syms[(k + 1) % n])); fr.push(r.pos - Math.floor(r.pos));
     });
-    // 子音のない文字（あ・う）のときも子音1文字分の場所を空けておき、母音の位置を動かさない
-    const toks = names.flatMap((n, i) => { const r = (ROMAJI[n] ?? n).toUpperCase(), c = r.slice(0, -1); return [{ ch: c, cs: true }, { ch: r.slice(-1), v: i }]; });
-    const t = toks.map(x => x.ch || "_").join("");
-    if (t === romajiNow) return;
-    romajiNow = t;
-    if (!romajiEl.style.getPropertyValue("--cw")) {
-      // 子音に出る文字のうち一番幅の広いものに合わせる
-      const probe = [..."KGSZTDNHBPMYRWF"].map(c => { const e = document.createElement("span"); e.textContent = c; return e; });
-      romajiEl.replaceChildren(...probe);
-      romajiEl.style.setProperty("--cw", Math.max(...probe.map(e => e.getBoundingClientRect().width)) + "px");
+    // 子音の窓（四角）と母音を一度だけ作り、あとは中身と位置だけ変える
+    if (!romajiEl.querySelector(".cs")) {
+      if (!romajiEl.style.getPropertyValue("--cw")) {
+        // 子音に出る文字のうち一番幅の広いものに合わせる
+        const probe = [..."KGSZTDNHBPMYRWF"].map(c => { const e = document.createElement("span"); e.textContent = c; return e; });
+        romajiEl.replaceChildren(...probe);
+        romajiEl.style.setProperty("--cw", Math.max(...probe.map(e => e.getBoundingClientRect().width)) + "px");
+      }
+      romajiEl.replaceChildren(...[0, 1, 2].flatMap(() => {
+        const box = document.createElement("span"); box.className = "cs";
+        box.innerHTML = '<span class="cstrip"><span></span><span></span></span>';
+        const v = document.createElement("span"); v.className = "v";
+        return [box, v];
+      }));
+      romajiNow = "";
     }
-    romajiEl.replaceChildren(...toks.map(({ ch, cs, v }) => { const e = document.createElement("span"); e.textContent = ch || "K"; if (!ch) e.style.visibility = "hidden"; if (cs) e.className = "cs"; if (v != null) e.className = "v" + v; return e; }));
-    romajiEl.setAttribute("aria-label", toRomaji(names));
+    const boxes = romajiEl.querySelectorAll(".cs"), vows = romajiEl.querySelectorAll(".v");
+    names.forEach((nm, i) => {
+      const [a, b] = boxes[i].firstChild.children;
+      const ca = consOf(nm), cb = consOf(nexts[i]);
+      if (a.textContent !== ca) a.textContent = ca;
+      if (b.textContent !== cb) b.textContent = cb;
+      boxes[i].firstChild.style.transform = `translateY(${-fr[i] * 1.3}em)`;
+      const v = (ROMAJI[nm] ?? nm).toUpperCase().slice(-1);
+      if (vows[i].textContent !== v) vows[i].textContent = v;
+    });
+    const t = toRomaji(names);
+    if (t !== romajiNow) { romajiNow = t; romajiEl.setAttribute("aria-label", t); }
   }
+
 
   const STOP_GAP = 300; // 左から順に止まる間隔（ミリ秒）
   let stopWord = null;
